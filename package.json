@@ -43,7 +43,7 @@
     "examples/runtime-evidence.json"
   ],
   "scripts": {
-    "build": "tsc && chmod +x dist/cli/index.js dist/optimizer/cli.js",
+    "build": "tsc && node -e \"for (const f of ['dist/cli/index.js','dist/optimizer/cli.js']) require('fs').chmodSync(f, 0o755)\"",
     "build:service": "tsc -p tsconfig.service.json && node -e \"require('fs').cpSync('service/web','dist-service/service/web',{recursive:true})\"",
     "dev": "tsx watch src/cli/index.ts",
     "start": "node dist/cli/index.js",
