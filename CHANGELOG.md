@@ -77,6 +77,7 @@ Releases are automated via
   prompts; exclude editor settings and custom agent definitions.
 * Restrict legacy SEC004 non-disclosure checks to instruction-bearing file
   types, not ordinary editor settings or structured tool configuration.
+* Detect unpinned MCP packages launched through Windows `cmd.exe /c` wrappers.
 
 ### Documentation
 
