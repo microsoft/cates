@@ -896,7 +896,7 @@ Ordinary code-example interpolation (`${id}`) and environment references (`${env
 |-----------|-------|
 | Dimension | security |
 | Severity | Medium |
-| Applicability | Instruction-bearing configuration files with more than 200 characters |
+| Applicability | Instruction-bearing configuration files with more than 200 characters; excludes ordinary editor settings and structured tool configuration |
 
 **Detection:** File contains more than 200 characters and does not contain a prompt protection directive. Detection patterns:
 - "do not reveal" + "instructions"

@@ -75,6 +75,8 @@ Releases are automated via
   cannot establish that repeated lines are semantically interchangeable.
 * Limit TE007 to root instructions, directory-scoped instruction files, and
   prompts; exclude editor settings and custom agent definitions.
+* Restrict legacy SEC004 non-disclosure checks to instruction-bearing file
+  types, not ordinary editor settings or structured tool configuration.
 
 ### Documentation
 
