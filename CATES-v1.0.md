@@ -523,10 +523,11 @@ CATES-conformant tools SHOULD recognize both vendor-specific and vendor-neutral 
 
 This list is intentionally extensible. New coding-agent ecosystems SHOULD be mapped into the normative CATES type taxonomy rather than creating vendor-specific scoring dimensions.
 
-**Informative current coverage:** Skill candidates include
+**Informative current coverage:** Core discovery recognizes
 `.agents/skills/*/SKILL.md`, `.github/skills/*/SKILL.md`, and
-`.claude/skills/*/SKILL.md`. Core discovery coverage is implementation-dependent;
-this guidance does not expand the v1 tool-conformance baseline. See the separate
+`.claude/skills/*/SKILL.md` as on-demand `skill-definition` files and includes
+their source tokens in discovery totals. This does not expand the v1 tool-
+conformance baseline or imply portable skill-content checks. See the separate
 Copilot profile for implemented checks and MA04 for proposed portable criteria.
 
 ### 7.3 Token Budget Allocation Framework
