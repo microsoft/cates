@@ -157,7 +157,7 @@ describe('CATES Analyzer', () => {
       expect(sec004.length).toBeGreaterThan(0);
     });
 
-    it('produces a reasonable score (B range)', async () => {
+    it('produces a reasonable score after SEC004 scoping', async () => {
       const result = await analyze({ repoPath: resolve(FIXTURES, 'full') });
       expect(result.score.overall).toBeGreaterThanOrEqual(60);
       expect(result.score.overall).toBeLessThanOrEqual(95);
