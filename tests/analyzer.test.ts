@@ -325,6 +325,52 @@ describe('CATES Analyzer', () => {
     });
   });
 
+  describe('Generic agents/ directory', () => {
+    async function analyzeDocsUnder(dir: string) {
+      const tempRoot = await mkdtemp(join(tmpdir(), 'cates-agents-dir-'));
+      try {
+        await mkdir(join(tempRoot, dir, 'plans'), { recursive: true });
+        await writeFile(join(tempRoot, 'AGENTS.md'), '# Project\nRun npm test.\n', 'utf-8');
+        await writeFile(join(tempRoot, dir, 'README.md'), '# Team notes\nThis folder stores planning documents, not executable agent profiles.\n', 'utf-8');
+        await writeFile(join(tempRoot, dir, 'plans', 'design.md'), '# Design notes\nThis document records a design decision.\n', 'utf-8');
+        return await analyze({ repoPath: tempRoot });
+      } finally {
+        await rm(tempRoot, { recursive: true, force: true });
+      }
+    }
+
+    it('does not count ordinary documentation under agents/ as agent definitions (#58)', async () => {
+      const notes = await analyzeDocsUnder('notes');
+      const agents = await analyzeDocsUnder('agents');
+
+      expect(agents.discovery.files.map(f => f.relativePath)).toEqual(['AGENTS.md']);
+      expect(agents.discovery.files.length).toBe(notes.discovery.files.length);
+      expect(agents.discovery.totalTokens).toBe(notes.discovery.totalTokens);
+      expect(agents.discovery.conditionalTokens).toBe(notes.discovery.conditionalTokens);
+      expect(agents.findings.map(f => f.ruleId).sort()).toEqual(notes.findings.map(f => f.ruleId).sort());
+      expect(agents.findings.some(f => f.ruleId === 'AGT001')).toBe(false);
+      expect(agents.score.overall).toBe(notes.score.overall);
+    });
+
+    it('still discovers and checks a profile without tool scope next to the docs', async () => {
+      const tempRoot = await mkdtemp(join(tmpdir(), 'cates-agents-dir-'));
+      try {
+        await mkdir(join(tempRoot, 'agents', 'plans'), { recursive: true });
+        await writeFile(join(tempRoot, 'AGENTS.md'), '# Project\nRun npm test.\n', 'utf-8');
+        await writeFile(join(tempRoot, 'agents', 'README.md'), '# Team notes\nPlanning documents.\n', 'utf-8');
+        await writeFile(join(tempRoot, 'agents', 'plans', 'design.md'), '# Design notes\nA design decision.\n', 'utf-8');
+        await writeFile(join(tempRoot, 'agents', 'reviewer.md'), '---\nname: reviewer\ndescription: Reviews diffs.\n---\nReview the diff for bugs.\n', 'utf-8');
+
+        const result = await analyze({ repoPath: tempRoot });
+        const agentFiles = result.discovery.files.filter(f => f.type === 'agent-definition').map(f => f.relativePath);
+        expect(agentFiles).toEqual(['agents/reviewer.md']);
+        expect(result.findings.filter(f => f.ruleId === 'AGT001').map(f => f.file)).toEqual(['agents/reviewer.md']);
+      } finally {
+        await rm(tempRoot, { recursive: true, force: true });
+      }
+    });
+  });
+
   describe('Path safety and limits', () => {
     it('rejects explicitly included files outside the repository', async () => {
       await expect(analyze({

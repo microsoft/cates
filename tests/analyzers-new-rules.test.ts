@@ -140,6 +140,16 @@ describe('AGT001/AGT002 — subagent definitions', () => {
     expect(f.some(x => x.ruleId === 'AGT001')).toBe(false);
   });
 
+  it('AGT001 skips documentation and nested files in the generic agents/ directory', async () => {
+    const f = await findingsFor([
+      { path: 'AGENTS.md', content: '# Project\nRun npm test.\n' },
+      { path: 'agents/README.md', content: '# Team notes\nPlanning documents.\n' },
+      { path: 'agents/plans/design.md', content: '# Design notes\nA design decision.\n' },
+      { path: 'agents/reviewer.md', content: '---\nname: reviewer\ndescription: Reviews code.\n---\nReview the diff.' },
+    ]);
+    expect(f.filter(x => x.ruleId === 'AGT001').map(x => x.file)).toEqual(['agents/reviewer.md']);
+  });
+
   it('AGT002 fires when an agent has no description/identity', async () => {
     const content = 'Just do whatever the user wants, no metadata here.';
     const f = await findingsFor([{ path: 'agents/loose.md', content }]);

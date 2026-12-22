@@ -71,6 +71,9 @@ Releases are automated via
   limits, and avoid temporary-path leakage in service responses.
 * Correct setup permission advice: checkout normally needs `contents:read`, not
   a standing write grant for the agent.
+* Count only direct children of the generic `agents/` directory as agent
+  definitions, and skip README, CHANGELOG, CONTRIBUTING and LICENSE files there,
+  so ordinary documentation no longer adds tokens or raises `AGT001`.
 
 ### Documentation
 
