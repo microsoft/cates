@@ -44,6 +44,7 @@ async function analyzeWithContext(options: AnalyzerOptions): Promise<AnalysisRes
       path: f.path,
       relativePath: f.relativePath,
       content: contents.get(f.path) ?? '',
+      type: f.type,
     }));
 
   // Phase 2: Run all analyzers in parallel against the in-memory content

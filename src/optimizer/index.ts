@@ -10,6 +10,7 @@ import {
   type TokenizerId,
 } from '../utils/tokenizer.js';
 import type { AnalysisResult, DiscoveredFile, Recommendation } from '../types.js';
+import { TE007_APPLICABLE_TYPES } from '../analyzers/token-efficiency.js';
 import { selectOptimizers, meaningfulSignature, isProseFile } from './optimizers.js';
 import type {
   AppliedOptimizerInfo,
@@ -108,6 +109,7 @@ export async function optimize(opts: OptimizeOptions): Promise<OptimizationResul
       const tokensBefore = beforeTokenByRel.get(file.relativePath) ?? countTokens(original);
       let currentTokens = tokensBefore;
       for (const optimizer of optimizers) {
+        if (optimizer.ruleIds.includes('TE007') && !TE007_APPLICABLE_TYPES.has(file.type)) continue;
         const stepBefore = current;
         const { content: next, edits } = optimizer.apply(stepBefore);
         if (edits.length === 0 || next === stepBefore) continue;

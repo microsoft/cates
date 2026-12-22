@@ -73,6 +73,8 @@ Releases are automated via
   a standing write grant for the agent.
 * Keep TE007 duplicate findings report-only in `--fix`; textual similarity
   cannot establish that repeated lines are semantically interchangeable.
+* Limit TE007 to root instructions, directory-scoped instruction files, and
+  prompts; exclude editor settings and custom agent definitions.
 
 ### Documentation
 

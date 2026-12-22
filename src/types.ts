@@ -152,6 +152,7 @@ export interface AnalyzerFile {
   path: string;
   relativePath: string;
   content: string;
+  type?: ConfigType;
 }
 
 export interface DiscoveryResult {

@@ -228,6 +228,29 @@ describe('optimize() integration', () => {
     expect(te004?.reason).toBeTruthy();
   });
 
+  it('does not apply TE007 optimizers to custom agent definitions', async () => {
+    const agent = '.github/agents/reviewer.agent.md';
+    await mkdir(join(repo, '.github', 'agents'), { recursive: true });
+    await writeFile(join(repo, agent), [
+      '---',
+      'name: reviewer',
+      'description: Reviews pull requests',
+      'tools: read',
+      '---',
+      '## Review',
+      'Read the current branch name before starting.',
+      '## Release',
+      'Read the current branch name before starting.',
+      '',
+    ].join('\n'));
+
+    const result = await optimize({ repoPath: repo, only: ['dedupe-lines'], dryRun: true });
+    const agentResult = result.files.find(file => file.relativePath === agent);
+    expect(agentResult).toBeUndefined();
+    const after = await readFile(join(repo, agent), 'utf-8');
+    expect(after.split('Read the current').length - 1).toBe(2);
+  });
+
   it('dry-run does not write but still reports the gain', async () => {
     const result = await optimize({ repoPath: repo, dryRun: true });
     expect(result.dryRun).toBe(true);
