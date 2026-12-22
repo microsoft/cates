@@ -69,6 +69,10 @@ Requires Node.js **>= 22.12** and npm **>= 10**. After the first release,
 the npm and GHCR installation paths documented in the release notes become
 the recommended options.
 
+Building this checkout does not register a global command. Run the built CLI
+with `node dist/cli/index.js <args>`, or run `npm link` in the checkout to make
+the `cates-analyzer` and `cates-optimize` commands available on your `PATH`.
+
 The package installs two commands: **`cates-analyzer`** (reports inefficiencies)
 and **`cates-optimize`** (deliberately applies structurally checked edits — see
 [Optimizer](#-optimizer--apply-lossless-fixes-cates-optimize)).
