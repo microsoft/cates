@@ -131,7 +131,7 @@ function checkRedundantPhrasing(fc: FileContent): Finding[] {
   // Detect repeated sentences/phrases (normalized)
   const seenNormalized = new Map<string, number>();
   for (let i = 0; i < lines.length; i++) {
-    const normalized = lines[i]!.trim().toLowerCase().replace(/[^a-z0-9\s]/g, '');
+    const normalized = normalizeInstructionForDuplicateCheck(lines[i]!);
     if (normalized.length < 20) continue;
 
     const prevLine = seenNormalized.get(normalized);
@@ -154,6 +154,10 @@ function checkRedundantPhrasing(fc: FileContent): Finding[] {
   }
 
   return findings;
+}
+
+export function normalizeInstructionForDuplicateCheck(line: string): string {
+  return line.normalize('NFKC').toLowerCase().replace(/\s+/g, ' ').trim();
 }
 
 function checkVerboseExamples(fc: FileContent): Finding[] {

@@ -95,6 +95,22 @@ describe('optimizers (pure, lossless)', () => {
     expect(meaningfulSignature(input)).toBe(meaningfulSignature(out.content));
   });
 
+  it('dedupe-lines: preserves punctuation-distinct URLs and normalizes Unicode duplicates', () => {
+    const input = [
+      'Fetch documentation from https://*.example.org',
+      'Fetch documentation from https://example.org',
+      'Validate résumé.jsonl.',
+      'Validate résumé.jsonl.',
+    ].join('\n');
+    const out = byId('dedupe-lines').apply(input);
+    expect(out.content.split('\n')).toEqual([
+      'Fetch documentation from https://*.example.org',
+      'Fetch documentation from https://example.org',
+      'Validate résumé.jsonl.',
+    ]);
+    expect(meaningfulSignature(input)).toBe(meaningfulSignature(out.content));
+  });
+
   it('dedupe-blocks: removes later byte-identical multi-line block', () => {
     const block = [
       'When generating migrations, always include a reversible down step.',
