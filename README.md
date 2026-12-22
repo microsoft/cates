@@ -447,7 +447,8 @@ Every report contains a `recommendations` block, prioritized and
 estimated as heuristic configuration-token impacts, not measured savings. Impacts
 can overlap and may not reflect actual client loading. Start at priority 1 and work
 down — each item lists the affected files, the safety classification,
-and whether it's autofixable.
+and whether it's autofixable. Projected estimates explain their fixed assumptions
+in the recommendation description; direct estimates come from findings' token impacts.
 
 ### 5. Track progress over time
 
