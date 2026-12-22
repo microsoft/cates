@@ -126,6 +126,22 @@ npx tsx src/cli/index.ts review https://github.com/OWNER/REPO
 
 Do not run `tsc review ...` or `npm run typecheck -- review ...`; those commands invoke the TypeScript compiler and it will treat `review` and the URL as files to compile.
 
+### Remove CATES
+
+- **Source checkout:** preserve any local changes, reports, or fixtures you want
+  to keep, then remove only that cloned repository directory. The source build
+  does not install a global command.
+- **Global npm install:** when available, run
+  `npm uninstall --global cates-analyzer`. This removes the package and its
+  command links, not source checkouts or project configuration.
+- **`npm link` from a checkout:** run `npm unlink --global cates-analyzer` to
+  remove the global command links. The source checkout remains.
+- **Local project dependency:** run `npm uninstall cates-analyzer` in the
+  consuming project; npm updates that project's manifest and lockfile.
+
+These steps do not remove `.cates.yml`, reports, repository contents, or
+credentials. Remove those separately only if you intend to delete them.
+
 ## 🐳 Docker
 
 A small, non-root Alpine image is the easiest way to get a consistent
