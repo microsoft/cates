@@ -12,14 +12,14 @@ export function generateRecommendations(
   type DraftRecommendation = Omit<Recommendation, 'ruleIds' | 'files' | 'safety' | 'autofixable'>;
   const recommendations: DraftRecommendation[] = [];
 
-  // Critical security findings → immediate action
-  const criticalSecurity = findings.filter(f => f.dimension === 'security' && f.severity === 'critical');
-  if (criticalSecurity.length > 0) {
+  // Detected secrets → immediate action
+  const secrets = findings.filter(f => f.ruleId === 'SEC001');
+  if (secrets.length > 0) {
     recommendations.push({
       priority: 1,
       title: '🚨 Remove secrets from agent configurations',
-      description: `Found ${criticalSecurity.length} potential secret(s) in config files. These are sent to the LLM on every invocation — both a security risk and a token waste.`,
-      tokenSavings: criticalSecurity.reduce((sum, f) => sum + (f.tokenImpact ?? 0), 0),
+      description: `Found ${secrets.length} potential secret(s) in config files. These are sent to the LLM on every invocation — both a security risk and a token waste.`,
+      tokenSavings: secrets.reduce((sum, f) => sum + (f.tokenImpact ?? 0), 0),
       effort: 'trivial',
     });
   }
