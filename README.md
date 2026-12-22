@@ -478,7 +478,7 @@ change how a model follows instructions. Available transformations:
 
 | Optimizer | Rule | What it removes |
 | --- | --- | --- |
-| `dedupe-lines` | TE007 | Later exact duplicates of an instruction line (first copy stays) |
+| `dedupe-lines` | TE007 | Later duplicate instruction lines with case/spacing normalized and punctuation preserved (first copy stays) |
 | `dedupe-blocks` | TE007 | Later byte-identical multi-line blocks within a file |
 | `remove-filler` | TE003 | Standalone lines that only restate model defaults (e.g. "You are a helpful assistant") |
 | `whitespace` | — | Trailing whitespace, blank-line runs (code fences untouched) |

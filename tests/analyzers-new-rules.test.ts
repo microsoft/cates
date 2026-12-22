@@ -69,6 +69,29 @@ describe('SEC007 — autonomy / approval bypass', () => {
   });
 });
 
+describe('TE007 — within-file duplicate instructions', () => {
+  it('preserves punctuation-distinct guidance and detects repeated Unicode lines', async () => {
+    const f = await findingsFor([
+      {
+        path: 'AGENTS.md',
+        content: [
+          '# Project rules',
+          '',
+          'Fetch documentation from https://*.example.org',
+          'Fetch documentation from https://example.org',
+          '',
+          'Validate résumé.jsonl.',
+          'Validate résumé.jsonl.',
+          '',
+          'Validate resume.jsonl.',
+          'Validate resume.jsonl.',
+        ].join('\n'),
+      },
+    ]);
+    expect(f.filter(x => x.ruleId === 'TE007').map(x => x.line)).toEqual([7, 10]);
+  });
+});
+
 describe('CNF002 — harness quality precision', () => {
   it('recognizes an Output heading as an output constraint', async () => {
     const f = await findingsFor([

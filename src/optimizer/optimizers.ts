@@ -1,7 +1,10 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT license.
 import type { OptimizerSafety } from './types.js';
-import { GENERIC_FILLER_PATTERNS } from '../analyzers/token-efficiency.js';
+import {
+  GENERIC_FILLER_PATTERNS,
+  normalizeInstructionForDuplicateCheck,
+} from '../analyzers/token-efficiency.js';
 
 /**
  * Structural primitive optimizers (legacy safety label: `lossless`).
@@ -41,7 +44,6 @@ const HEADING_RE = /^#{1,6}\s/;
 const TABLE_ROW_RE = /^\|/;
 const PROSE_EXT_RE = /\.(md|mdc|markdown|txt)$/i;
 const PROSE_RULES_RE = /(^|\/)\.(cursorrules|windsurfrules|clinerules)$/i;
-const NON_ALNUM_SPACE_RE = /[^a-z0-9\s]/g; // used only in .replace() (stateless)
 const WS_RUN_RE = /\s+/g;
 const ALNUM_ONLY_RE = /[^a-z0-9]/gi; // .replace() only — safe to share despite /g
 const LIST_MARKER_RE = /^[-*+]\s+/;
@@ -93,12 +95,12 @@ export function isProseFile(relativePath: string): boolean {
 
 /** Analyzer-parity normalization used by TE007 duplicate detection. */
 function normalizeForDedupe(line: string): string {
-  return line.trim().toLowerCase().replace(NON_ALNUM_SPACE_RE, '');
+  return normalizeInstructionForDuplicateCheck(line);
 }
 
 /** Collapses a line to its meaningful instruction signature (order-insensitive). */
 export function normLine(line: string): string {
-  return line.trim().toLowerCase().replace(NON_ALNUM_SPACE_RE, '').replace(WS_RUN_RE, ' ').trim();
+  return normalizeInstructionForDuplicateCheck(line);
 }
 
 function truncate(text: string, max = 72): string {
