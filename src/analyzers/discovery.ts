@@ -5,6 +5,7 @@ import { readdir, stat, realpath, open } from 'node:fs/promises';
 import type { DiscoveredFile, DiscoveryResult, DiscoveryDiagnostic, ConfigType, ConfigScope, AnalyzerOptions } from '../types.js';
 import { countTokens, countTokensAcross, getDefaultTokenizer, type TokenizerId } from '../utils/tokenizer.js';
 import { parseFrontmatter } from '../utils/config-parser.js';
+import { GENERIC_AGENT_DEFINITION_PATTERN } from './agents.js';
 
 export interface DiscoveryOutput {
   result: DiscoveryResult;
@@ -52,7 +53,7 @@ const CONFIG_PATTERNS: Array<{ pattern: RegExp; type: ConfigType; scope: ConfigS
   { pattern: /^\.github\/copilot-chat\.ya?ml$/i, type: 'chat-config', scope: 'conditional' },
   { pattern: /^\.ai\/chat\.ya?ml$/i, type: 'chat-config', scope: 'conditional' },
   // Conditional: Custom agent definitions
-  { pattern: /^agents\/.*\.(ya?ml|md)$/i, type: 'agent-definition', scope: 'conditional' },
+  { pattern: GENERIC_AGENT_DEFINITION_PATTERN, type: 'agent-definition', scope: 'conditional' },
   { pattern: /^\.github\/agents\/.*\.(ya?ml|md)$/i, type: 'agent-definition', scope: 'conditional' },
   { pattern: /^\.ai\/agents\/.*\.(ya?ml|md)$/i, type: 'agent-definition', scope: 'conditional' },
   { pattern: /^\.claude\/agents\/.*\.md$/i, type: 'agent-definition', scope: 'conditional' },

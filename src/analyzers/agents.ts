@@ -16,8 +16,17 @@ import type { Finding, AnalyzerOptions, AnalyzerFile } from '../types.js';
  *   orchestrator to guess when to delegate, wasting tokens on mis-routing.
  */
 
+/**
+ * Generic `agents/` directory: only its direct children are agent profiles,
+ * and repository documentation kept there (README, CHANGELOG, CONTRIBUTING,
+ * LICENSE) is not. Shared with core discovery so a file is never counted as an
+ * agent definition without also being checked as one.
+ */
+export const GENERIC_AGENT_DEFINITION_PATTERN =
+  /^agents\/(?!(?:readme|changelog|contributing|license)\.[^/]+$)[^/]+\.(ya?ml|md)$/i;
+
 const AGENT_PATH_PATTERNS: RegExp[] = [
-  /^agents\/[^/]+\.(ya?ml|md)$/i,
+  GENERIC_AGENT_DEFINITION_PATTERN,
   /^\.github\/agents\/.+\.(ya?ml|md)$/i,
   /^\.ai\/agents\/.+\.(ya?ml|md)$/i,
   /^\.claude\/agents\/.+\.md$/i,
