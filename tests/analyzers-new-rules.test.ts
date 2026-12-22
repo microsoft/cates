@@ -125,6 +125,43 @@ describe('TE007 — within-file duplicate instructions', () => {
   });
 });
 
+describe('SEC004 — legacy instruction non-disclosure wording', () => {
+  it('does not assess ordinary VS Code editor settings', async () => {
+    const result = await analyzeInMemory({
+      files: [
+        {
+          path: '.vscode/settings.json',
+          content: JSON.stringify({
+            'workbench.colorCustomizations': {
+              'editor.background': '#101010',
+              'editor.foreground': '#ffffff',
+            },
+            'editor.formatOnSave': true,
+            'files.trimTrailingWhitespace': true,
+            'editor.minimap.enabled': false,
+            'editor.wordWrap': 'on',
+            'files.insertFinalNewline': true,
+          }),
+        },
+      ],
+    });
+    expect(result.discovery.files[0]?.type).toBe('editor-config');
+    expect(result.findings.some(f => f.ruleId === 'SEC004')).toBe(false);
+  });
+
+  it('continues to assess instruction-bearing files', async () => {
+    const result = await analyzeInMemory({
+      files: [
+        {
+          path: 'AGENTS.md',
+          content: `# Project instructions\n${'Use the repository conventions for every change. '.repeat(5)}`,
+        },
+      ],
+    });
+    expect(result.findings.some(f => f.ruleId === 'SEC004')).toBe(true);
+  });
+});
+
 describe('CNF002 — harness quality precision', () => {
   it('recognizes an Output heading as an output constraint', async () => {
     const f = await findingsFor([

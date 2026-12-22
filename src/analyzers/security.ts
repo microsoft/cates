@@ -1,8 +1,20 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT license.
-import type { Finding, AnalyzerOptions, AnalyzerFile } from '../types.js';
+import type { Finding, AnalyzerOptions, AnalyzerFile, ConfigType } from '../types.js';
 import { countTokens } from '../utils/tokenizer.js';
 import { isScannableLine } from '../utils/regex-guards.js';
+
+const SEC004_APPLICABLE_TYPES: ReadonlySet<ConfigType> = new Set([
+  'root-instructions',
+  'path-instructions',
+  'agents-md',
+  'chat-mode',
+  'agent-definition',
+  'skill-definition',
+  'prompt-file',
+  'rules-config',
+  'vision-config',
+]);
 
 /**
  * Security Analyzer
@@ -28,7 +40,11 @@ export async function analyzeSecurity(
     findings.push(...checkSecrets(lines, file.relativePath));
     findings.push(...checkPromptInjectionVectors(lines, file.relativePath));
     findings.push(...checkOverlyPermissive(lines, file.relativePath));
-    findings.push(...checkSystemPromptLeakage(lines, file.relativePath));
+    findings.push(...checkSystemPromptLeakage(
+      lines,
+      file.relativePath,
+      file.type === undefined || SEC004_APPLICABLE_TYPES.has(file.type),
+    ));
     findings.push(...checkUnsafePatterns(lines, file.relativePath));
     findings.push(...checkAutonomyBypass(lines, file.relativePath));
   }
@@ -195,7 +211,7 @@ function checkOverlyPermissive(lines: string[], file: string): Finding[] {
 
 // ─── System Prompt Leakage ───────────────────────────────────────────────────
 
-function checkSystemPromptLeakage(lines: string[], file: string): Finding[] {
+function checkSystemPromptLeakage(lines: string[], file: string, checkProtection: boolean): Finding[] {
   const findings: Finding[] = [];
 
   const leakagePatterns = [
@@ -210,7 +226,7 @@ function checkSystemPromptLeakage(lines: string[], file: string): Finding[] {
     || /never (reveal|share|repeat|output|disclose)/i.test(content)
     || /confidential/i.test(content);
 
-  if (!hasProtection && content.length > 200) {
+  if (checkProtection && !hasProtection && content.length > 200) {
     findings.push({
       ruleId: 'SEC004',
       dimension: 'security',
