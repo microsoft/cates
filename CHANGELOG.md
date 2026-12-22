@@ -78,6 +78,7 @@ Releases are automated via
 * Restrict legacy SEC004 non-disclosure checks to instruction-bearing file
   types, not ordinary editor settings or structured tool configuration.
 * Detect unpinned MCP packages launched through Windows `cmd.exe /c` wrappers.
+* Explain the fixed assumptions behind modeled token-savings recommendations.
 
 ### Documentation
 

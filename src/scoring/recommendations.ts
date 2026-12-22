@@ -44,7 +44,7 @@ export function generateRecommendations(
     recommendations.push({
       priority: 3,
       title: '📦 Replace inline code examples with file references',
-      description: `${verboseExamples.length} code block(s) exceed 200 tokens. Use file references or move examples to prompt-library files for on-demand loading.`,
+      description: `${verboseExamples.length} code block(s) exceed 200 tokens. Use file references or move examples to prompt-library files for on-demand loading. Projected savings assume 80% of each example's tokens can be removed; this is modeled, not measured.`,
       tokenSavings: totalWaste,
       effort: 'easy',
       before: '```typescript\n// 50 lines of example code inline in instructions\n```',
@@ -58,7 +58,7 @@ export function generateRecommendations(
     recommendations.push({
       priority: 4,
       title: '🔊 Make verbosity conditional, not global',
-      description: 'Instructions force detailed output on every response. This multiplies output tokens across all interactions.',
+      description: `Instructions force detailed output on every response. This multiplies output tokens across all interactions. Projected savings assume 500 tokens per finding; this is modeled, not measured.`,
       tokenSavings: 500 * forcedVerbosity.length,
       effort: 'easy',
       before: '- Always explain every code change in detail',
@@ -84,7 +84,7 @@ export function generateRecommendations(
     recommendations.push({
       priority: 6,
       title: '⚖️ Reduce always-loaded instruction size',
-      description: `Your always-loaded configs total ${discovery.alwaysLoadedTokens} tokens. Every coding-agent interaction carries this context. Consider moving context-specific guidance to conditional agent files or on-demand prompt files.`,
+      description: `Your always-loaded configs total ${discovery.alwaysLoadedTokens} tokens. Every coding-agent interaction carries this context. Consider moving context-specific guidance to conditional agent files or on-demand prompt files. Projected savings assume 30% of the total can be moved; this is modeled, not measured.`,
       tokenSavings: Math.round(discovery.alwaysLoadedTokens * 0.3), // assume 30% can be conditional
       effort: 'moderate',
     });
@@ -110,7 +110,7 @@ export function generateRecommendations(
     recommendations.push({
       priority: 3,
       title: '⚡ Resolve contradictory instructions',
-      description: `${contradictions.length} contradiction(s) detected. These cause unpredictable agent behavior and wasted retry sessions.`,
+      description: `${contradictions.length} contradiction(s) detected. These cause unpredictable agent behavior and wasted retry sessions. Projected savings assume 20% of a 2,000-token retry baseline; this is modeled, not measured.`,
       tokenSavings: projectedSavings(2000, 0.2),
       effort: 'easy',
     });
@@ -122,7 +122,7 @@ export function generateRecommendations(
     recommendations.push({
       priority: 8,
       title: '📝 Add missing instruction topics',
-      description: `${missingTopics.length} essential topics are not covered: ${missingTopics.map(f => f.message.replace('Missing topic: ', '').split('.')[0]).join(', ')}. Gaps cause agents to guess (poorly) or ask for clarification (wasting roundtrips).`,
+      description: `${missingTopics.length} essential topics are not covered: ${missingTopics.map(f => f.message.replace('Missing topic: ', '').split('.')[0]).join(', ')}. Gaps cause agents to guess (poorly) or ask for clarification (wasting roundtrips). Projected savings assume 30% of a 1,000-token baseline; this is modeled, not measured.`,
       tokenSavings: projectedSavings(1000, 0.3),
       effort: 'moderate',
     });
@@ -151,7 +151,7 @@ export function generateRecommendations(
     recommendations.push({
       priority: 7,
       title: '🏷️ Add purpose headers to prompt files',
-      description: `${purposelessPrompts.length} prompt file(s) lack a clear purpose/trigger description. Without this, users and agents can't determine when to invoke them — leading to misuse or non-use.`,
+      description: `${purposelessPrompts.length} prompt file(s) lack a clear purpose/trigger description. Without this, users and agents can't determine when to invoke them — leading to misuse or non-use. Projected savings assume a 10% reduction from a 200-token baseline; this is modeled, not measured.`,
       tokenSavings: projectedSavings(200, 0.1),
       effort: 'trivial',
       before: 'Review code for issues and suggest fixes...',
@@ -179,7 +179,7 @@ export function generateRecommendations(
     recommendations.push({
       priority: 6,
       title: '📖 Add descriptions to MCP server configs',
-      description: `${mcpNoDesc.length} MCP server(s) lack descriptions. Agents use descriptions to decide which tools to invoke — without them, agents may call wrong tools or skip useful ones, wasting roundtrips.`,
+      description: `${mcpNoDesc.length} MCP server(s) lack descriptions. Agents use descriptions to decide which tools to invoke — without them, agents may call wrong tools or skip useful ones, wasting roundtrips. Projected savings assume a 15% reduction from a 500-token roundtrip baseline; this is modeled, not measured.`,
       tokenSavings: projectedSavings(500, 0.15),
       effort: 'trivial',
       before: '"postgres": { "command": "npx", "args": [...] }',
@@ -247,7 +247,7 @@ export function generateRecommendations(
     recommendations.push({
       priority: 5,
       title: '🧪 Configure test framework in setup steps',
-      description: 'Coding agent setup doesn\'t install a test runner. Without tests, the agent can\'t verify its changes — leading to more iteration cycles and wasted tokens.',
+      description: 'Coding agent setup doesn\'t install a test runner. Without tests, the agent can\'t verify its changes — leading to more iteration cycles and wasted tokens. Projected savings assume 30% of a 3,000-token retry baseline; this is modeled, not measured.',
       tokenSavings: projectedSavings(3000, 0.3),
       effort: 'easy',
     });
@@ -259,7 +259,7 @@ export function generateRecommendations(
     recommendations.push({
       priority: 4,
       title: '🤖 Make hooks non-interactive for agent compatibility',
-      description: `${interactiveHooks.length} hook(s) may require user input. When triggered by automated agent workflows, these block indefinitely and fail silently.`,
+      description: `${interactiveHooks.length} hook(s) may require user input. When triggered by automated agent workflows, these block indefinitely and fail silently. Projected savings assume a 10% reduction from a 2,000-token blocked-run baseline; this is modeled, not measured.`,
       tokenSavings: projectedSavings(2000, 0.1),
       effort: 'easy',
       before: 'hooks:\n  - id: confirm-deploy\n    args: [--prompt-user]',

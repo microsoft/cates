@@ -138,6 +138,18 @@ describe('generateRecommendations', () => {
     expect(rec?.tokenSavingsPercentage).toBeGreaterThan(0);
   });
 
+  it('explains the modeled basis for projected recommendations', () => {
+    const te002 = generateRecommendations([f('TE002')], discovery)
+      .find(r => r.title.includes('inline code examples'));
+    expect(te002?.description).toContain('80%');
+    expect(te002?.description).toContain('modeled, not measured');
+
+    const te001 = generateRecommendations([], { ...discovery, alwaysLoadedTokens: 2000 } as DiscoveryResult)
+      .find(r => r.title.includes('always-loaded'));
+    expect(te001?.description).toContain('30% of the total');
+    expect(te001?.description).toContain('modeled, not measured');
+  });
+
   it('treats zero total tokens safely', () => {
     const recs = generateRecommendations(
       [f('TE006', { tokenImpact: 500 })],
