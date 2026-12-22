@@ -379,7 +379,7 @@ describe('CATES Analyzer', () => {
 
     it('keeps autofixable rule metadata in sync with remediation metadata', async () => {
       const autofixRules = RULE_CATALOG.filter(rule => rule.autofix).map(rule => rule.id).sort();
-      expect(autofixRules).toEqual(['PRM001', 'SEC004', 'TE007']);
+      expect(autofixRules).toEqual(['PRM001', 'SEC004']);
     });
 
     it('fails clearly on invalid CLI formats', () => {

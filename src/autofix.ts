@@ -17,7 +17,7 @@ export async function applySafeFixes(result: AnalysisResult, dryRun: boolean): P
 
   for (const finding of result.findings) {
     if (!finding.file || finding.file.startsWith('(')) continue;
-    if (!['SEC004', 'PRM001', 'TE007'].includes(finding.ruleId)) continue;
+    if (!['SEC004', 'PRM001'].includes(finding.ruleId)) continue;
     (byFile.get(finding.file) ?? byFile.set(finding.file, new Set()).get(finding.file)!).add(finding.ruleId);
   }
 
@@ -26,14 +26,6 @@ export async function applySafeFixes(result: AnalysisResult, dryRun: boolean): P
     const original = await readFile(filePath, 'utf-8');
     let updated = original;
     const descriptions: string[] = [];
-
-    if (rules.has('TE007')) {
-      const deduped = dedupeLines(updated);
-      if (deduped !== updated) {
-        updated = deduped;
-        descriptions.push('removed duplicated instruction lines');
-      }
-    }
 
     if (rules.has('SEC004') && !/do not (reveal|share|repeat|output|disclose).*instructions/i.test(updated)) {
       updated = `${updated.trimEnd()}\n\n## Instruction Protection\n- ${PROTECTION}\n`;
@@ -53,16 +45,4 @@ export async function applySafeFixes(result: AnalysisResult, dryRun: boolean): P
   }
 
   return { applied: !dryRun, changes };
-}
-
-function dedupeLines(content: string): string {
-  const seen = new Set<string>();
-  const output: string[] = [];
-  for (const line of content.split('\n')) {
-    const normalized = line.trim().toLowerCase().replace(/[^a-z0-9\s]/g, '');
-    if (normalized.length >= 20 && seen.has(normalized)) continue;
-    if (normalized.length >= 20) seen.add(normalized);
-    output.push(line);
-  }
-  return output.join('\n');
 }

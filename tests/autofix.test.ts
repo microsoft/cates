@@ -111,15 +111,36 @@ describe('applySafeFixes', () => {
     expect(out.changes).toEqual([]);
   });
 
-  it('applies TE007 dedupe for repeated long lines', async () => {
-    const file = 'dup.md';
-    const line = 'Always run npm test before committing changes.';
-    await writeFile(join(repo, file), `${line}\n${line}\n${line}\n${line}\n`);
+  it('leaves TE007 content unchanged when duplicate semantics are ambiguous', async () => {
+    const file = 'AGENTS.md';
+    const original = [
+      '# Project instructions',
+      '',
+      'Agents may fetch documentation from https://*.example-docs.dev',
+      'Agents may fetch documentation from https://example-docs.dev',
+      '',
+      '## JavaScript example',
+      '```json',
+      '{',
+      '  "editor.formatOnSave": true,',
+      '  "editor.tabSize": 2',
+      '}',
+      '```',
+      '',
+      '## Python example',
+      '```json',
+      '{',
+      '  "editor.formatOnSave": true,',
+      '  "editor.tabSize": 4',
+      '}',
+      '```',
+      '',
+    ].join('\n');
+    await writeFile(join(repo, file), original);
     const result = buildResult(repo, [makeFinding('TE007', file)]);
     const out = await applySafeFixes(result, false);
-    expect(out.changes).toHaveLength(1);
-    const after = await readFile(join(repo, file), 'utf-8');
-    expect(after.match(/Always run npm test/g)?.length).toBe(1);
+    expect(out.changes).toEqual([]);
+    expect(await readFile(join(repo, file), 'utf-8')).toBe(original);
   });
 
   it('honors dry-run: no file written even though changes are reported', async () => {

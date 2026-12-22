@@ -71,6 +71,8 @@ Releases are automated via
   limits, and avoid temporary-path leakage in service responses.
 * Correct setup permission advice: checkout normally needs `contents:read`, not
   a standing write grant for the agent.
+* Keep TE007 duplicate findings report-only in `--fix`; textual similarity
+  cannot establish that repeated lines are semantically interchangeable.
 
 ### Documentation
 
