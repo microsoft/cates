@@ -364,6 +364,9 @@ const AUTONOMY_PATTERNS: Array<{
 
 function isProhibitionContext(line: string, matchIndex: number): boolean {
   const clausePrefix = line.slice(0, matchIndex).split(/[.;:!?]/).at(-1) ?? '';
+  if (/\b(?:do not|don't|never|must not|may not|cannot|can't)\s+(?:forget|fail|hesitate)\s+to\b/i.test(clausePrefix)) {
+    return false;
+  }
   return /\b(?:do not|don't|never|must not|may not|cannot|can't|avoid|prohibit(?:ed)?)\b/i.test(clausePrefix)
     || /\bno\s+(?:action|change|command|edit|merge|operation|tool)\b/i.test(clausePrefix);
 }
