@@ -83,6 +83,39 @@ describe('TE007 — within-file duplicate instructions', () => {
     ]);
     expect(f.filter(x => x.ruleId === 'TE007').map(x => x.line)).toEqual([7, 10]);
   });
+
+  it('excludes editor settings and custom agent definitions', async () => {
+    const result = await analyzeInMemory({
+      files: [
+        {
+          path: '.vscode/settings.json',
+          content: JSON.stringify({
+            '[javascript]': { 'editor.formatOnSave': true },
+            '[typescript]': { 'editor.formatOnSave': true },
+          }),
+        },
+        {
+          path: '.github/agents/example.agent.md',
+          content: [
+            '---',
+            'name: example',
+            'description: Example review and release agent',
+            'tools: read',
+            '---',
+            '## Review',
+            'Read the current branch name before starting.',
+            '## Release',
+            'Read the current branch name before starting.',
+          ].join('\n'),
+        },
+      ],
+    });
+    expect(result.discovery.files.map(file => file.type).sort()).toEqual([
+      'agent-definition',
+      'editor-config',
+    ]);
+    expect(result.findings.filter(x => x.ruleId === 'TE007')).toEqual([]);
+  });
 });
 
 describe('CNF002 — harness quality precision', () => {

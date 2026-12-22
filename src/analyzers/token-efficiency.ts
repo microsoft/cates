@@ -1,6 +1,6 @@
 // Copyright (c) Microsoft Corporation.
 // Licensed under the MIT license.
-import type { Finding, AnalyzerOptions, AnalyzerFile } from '../types.js';
+import type { Finding, AnalyzerOptions, AnalyzerFile, ConfigType } from '../types.js';
 import { countTokens } from '../utils/tokenizer.js';
 import { isScannableLine } from '../utils/regex-guards.js';
 
@@ -20,7 +20,14 @@ interface FileContent {
   relativePath: string;
   content: string;
   tokenCount: number;
+  type?: ConfigType;
 }
+
+export const TE007_APPLICABLE_TYPES: ReadonlySet<ConfigType> = new Set([
+  'root-instructions',
+  'agents-md',
+  'prompt-file',
+]);
 
 export async function analyzeTokenEfficiency(
   files: AnalyzerFile[],
@@ -32,10 +39,13 @@ export async function analyzeTokenEfficiency(
     relativePath: file.relativePath,
     content: file.content,
     tokenCount: countTokens(file.content),
+    ...(file.type === undefined ? {} : { type: file.type }),
   }));
 
   for (const fc of fileContents) {
-    findings.push(...checkRedundantPhrasing(fc));
+    if (fc.type === undefined || TE007_APPLICABLE_TYPES.has(fc.type)) {
+      findings.push(...checkRedundantPhrasing(fc));
+    }
     findings.push(...checkVerboseExamples(fc));
     findings.push(...checkGenericFiller(fc));
     findings.push(...checkForcedVerbosity(fc));

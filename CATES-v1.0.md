@@ -700,9 +700,9 @@ Each rule is defined with the following attributes:
 |-----------|-------|
 | Dimension | token-efficiency |
 | Severity | Medium |
-| Applicability | root-instructions, directory-agents, prompt-file |
+| Applicability | root-instructions, directory-agents, prompt-file; not editor-config or agent-definition |
 
-**Detection:** A normalized instruction line or paragraph appears more than once within the same file.
+**Detection:** A normalized instruction line appears more than once within the same root-instruction, directory-agent instruction, or prompt file. Editor settings and custom agent-definition files are excluded.
 
 **Rationale:** Repeating the same instruction does not meaningfully increase compliance but does increase token load. Repetition is especially expensive in always-loaded files.
 

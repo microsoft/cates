@@ -483,6 +483,10 @@ change how a model follows instructions. Available transformations:
 | `remove-filler` | TE003 | Standalone lines that only restate model defaults (e.g. "You are a helpful assistant") |
 | `whitespace` | — | Trailing whitespace, blank-line runs (code fences untouched) |
 
+TE007 transformations apply only to root instructions, directory-scoped
+`AGENTS.md`/instruction files, and prompt files. Editor settings and custom
+agent-definition files are excluded.
+
 Before writing any file, the tool compares a **normalized set of non-filler lines
 and code-line entries**, then **re-scores with the same CATES engine**.
 The signature ignores order and repetition and uses heuristic filler matching;
