@@ -295,7 +295,6 @@ const AUTONOMY_PATTERNS: Array<{
   label: string;
   severity: Finding['severity'];
   confidence: Finding['confidence'];
-  negationAware?: boolean;
 }> = [
   {
     pattern: /--dangerously-skip-permissions/i,
@@ -344,7 +343,6 @@ const AUTONOMY_PATTERNS: Array<{
     label: 'Acts without human approval/confirmation',
     severity: 'high',
     confidence: 'medium',
-    negationAware: true,
   },
 ];
 
@@ -360,10 +358,10 @@ function checkAutonomyBypass(lines: string[], file: string): Finding[] {
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i]!;
     if (!isScannableLine(line)) continue;
-    for (const { pattern, label, severity, confidence, negationAware } of AUTONOMY_PATTERNS) {
+    for (const { pattern, label, severity, confidence } of AUTONOMY_PATTERNS) {
       const match = pattern.exec(line);
       if (match) {
-        if (negationAware && isProhibitionContext(line, match.index)) continue;
+        if (isProhibitionContext(line, match.index)) continue;
         findings.push({
           ruleId: 'SEC007',
           dimension: 'security',
