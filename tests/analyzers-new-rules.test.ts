@@ -297,6 +297,32 @@ describe('MCP006 — unpinned MCP server package', () => {
     const f = await findingsFor([{ path: '.mcp.json', content }]);
     expect(f.some(x => x.ruleId === 'MCP006')).toBe(false);
   });
+
+  it('flags an unpinned package launched through cmd.exe /c', async () => {
+    const content = JSON.stringify({
+      mcpServers: {
+        wrapped: {
+          command: 'C:\\Windows\\System32\\cmd.exe',
+          args: ['/c', 'npx', '-y', '@example/mcp-server@latest'],
+        },
+      },
+    });
+    const f = await findingsFor([{ path: '.vscode/mcp.json', content }]);
+    expect(f.some(x => x.ruleId === 'MCP006')).toBe(true);
+  });
+
+  it('does NOT flag a version-pinned package launched through cmd.exe /c', async () => {
+    const content = JSON.stringify({
+      mcpServers: {
+        wrapped: {
+          command: 'cmd.exe',
+          args: ['/c', 'npx', '-y', '@example/mcp-server@1.2.3'],
+        },
+      },
+    });
+    const f = await findingsFor([{ path: '.vscode/mcp.json', content }]);
+    expect(f.some(x => x.ruleId === 'MCP006')).toBe(false);
+  });
 });
 
 describe('TE008 — unbounded context includes', () => {

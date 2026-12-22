@@ -1139,7 +1139,7 @@ Severity is **medium** when one to four topics are missing and **high** when mor
 | Severity | Medium |
 | Applicability | MCP configuration (Annex C) |
 
-**Detection:** A stdio MCP server is launched via `npx`/`uvx`/`bunx` (or `npm`/`pnpm`/`yarn` `dlx`/`exec`) with no version pin — no `@x.y.z`, no exact tag, and no commit SHA.
+**Detection:** A stdio MCP server is launched via `npx`/`uvx`/`bunx` (or `npm`/`pnpm`/`yarn` `dlx`/`exec`) with no version pin — no `@x.y.z`, no exact tag, and no commit SHA. On Windows, common `cmd.exe /c` wrappers around these launchers are assessed too.
 
 **Rationale:** An unpinned package auto-updates and runs locally with the agent's privileges. A compromised or typosquatted release then executes on the developer machine (supply-chain risk).
 

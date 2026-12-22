@@ -227,12 +227,10 @@ export async function analyzeMcp(
           const entry = value as Record<string, unknown>;
           const command = typeof entry['command'] === 'string' ? (entry['command'] as string) : '';
           const args = Array.isArray(entry['args']) ? (entry['args'] as unknown[]).map(String) : [];
-          if (!/(^|\/)(npx|uvx|bunx|pnpm|yarn|npm)$/i.test(command)) continue;
-          if (command.toLowerCase() === 'pnpm' || command.toLowerCase() === 'yarn' || command.toLowerCase() === 'npm') {
-            if (!args.some(a => /^(dlx|exec)$/i.test(a))) continue;
-          }
+          const invocation = getPackageManagerInvocation(command, args);
+          if (!invocation) continue;
           // Identify a package-spec arg (skip flags, paths, and dlx/exec verbs).
-          const pkgArgs = args.filter(a =>
+          const pkgArgs = invocation.args.filter(a =>
             !a.startsWith('-') && !/^(dlx|exec)$/i.test(a) && !/^[./]/.test(a) && a !== '.'
           );
           if (pkgArgs.length === 0) continue;
@@ -243,9 +241,9 @@ export async function analyzeMcp(
               dimension: 'security',
               severity: 'medium',
               confidence: 'medium',
-              message: `MCP server "${name}" runs an unpinned package via ${command}. An unpinned release auto-updates and runs locally with the agent's privileges (supply-chain risk).`,
+              message: `MCP server "${name}" runs an unpinned package via ${invocation.command}. An unpinned release auto-updates and runs locally with the agent's privileges (supply-chain risk).`,
               file: file.relativePath,
-              evidence: `${command} ${pkgArgs[0]}`.slice(0, 80),
+              evidence: `${invocation.command} ${pkgArgs[0]}`.slice(0, 80),
               suggestion: 'Pin the package to an exact version (e.g. @1.2.3) or a vetted commit, and review updates before bumping. Avoid @latest for code that runs on the developer machine.',
             });
           }
@@ -255,6 +253,34 @@ export async function analyzeMcp(
   }
 
   return findings;
+}
+
+function getPackageManagerInvocation(
+  command: string,
+  args: string[],
+): { command: string; args: string[] } | undefined {
+  const commandName = (value: string) => value.trim().split(/[\\/]/).pop()!
+    .replace(/\.(?:cmd|exe)$/i, '').toLowerCase();
+  let executable = commandName(command);
+  let invocationArgs = args;
+
+  if (executable === 'cmd') {
+    const commandSwitch = args.findIndex(arg => /^\/[ck]$/i.test(arg));
+    const wrappedCommand = commandSwitch >= 0 ? args[commandSwitch + 1] : undefined;
+    if (!wrappedCommand) return undefined;
+    executable = commandName(wrappedCommand);
+    invocationArgs = args.slice(commandSwitch + 2);
+  }
+
+  if (!['npx', 'uvx', 'bunx', 'pnpm', 'yarn', 'npm'].includes(executable)) {
+    return undefined;
+  }
+  if (['pnpm', 'yarn', 'npm'].includes(executable)
+      && !invocationArgs.some(arg => /^(dlx|exec)$/i.test(arg))) {
+    return undefined;
+  }
+
+  return { command: executable, args: invocationArgs };
 }
 
 /**
