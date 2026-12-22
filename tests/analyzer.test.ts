@@ -161,7 +161,7 @@ describe('CATES Analyzer', () => {
       const result = await analyze({ repoPath: resolve(FIXTURES, 'full') });
       expect(result.score.overall).toBeGreaterThanOrEqual(60);
       expect(result.score.overall).toBeLessThanOrEqual(95);
-      expect(result.score.grade).toBe('B');
+      expect(result.score.grade).toBe('A');
     });
 
     it('includes component-specific config types in discovery', async () => {
@@ -206,6 +206,25 @@ describe('CATES Analyzer', () => {
   });
 
   describe('Copilot primitives fixture', () => {
+    it('discovers Agent Skills in core discovery and counts their tokens', async () => {
+      const result = await analyzeInMemory({
+        files: [
+          { path: '.github/skills/review/SKILL.md', content: '---\nname: review\ndescription: Review changes\n---\nReview the diff.' },
+          { path: '.agents/skills/check/SKILL.md', content: '---\nname: check\ndescription: Check changes\n---\nCheck the diff.' },
+          { path: '.claude/skills/test/SKILL.md', content: '---\nname: test\ndescription: Test changes\n---\nTest the diff.' },
+        ],
+      });
+      const skills = result.discovery.files.filter(file => file.type === 'skill-definition');
+
+      expect(skills.map(file => file.relativePath).sort()).toEqual([
+        '.agents/skills/check/SKILL.md',
+        '.claude/skills/test/SKILL.md',
+        '.github/skills/review/SKILL.md',
+      ]);
+      expect(skills.every(file => file.scope === 'on-demand' && file.tokenCount > 0)).toBe(true);
+      expect(result.discovery.totalTokens).toBeGreaterThan(0);
+    });
+
     it('discovers path-specific instructions, chat modes, prompts, and setup steps', async () => {
       const result = await analyze({ repoPath: resolve(FIXTURES, 'copilot') });
       const paths = result.discovery.files.map(f => f.relativePath);

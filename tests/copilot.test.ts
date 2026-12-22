@@ -128,7 +128,7 @@ describe('Copilot discovery, scope and score isolation', () => {
     const result = await analyze({ repoPath: root, includeFiles: [skill], copilot: 'cli' });
     expect(result.copilot?.scope).toBe('selected-files');
     expect(result.copilot?.files.map(file => file.path)).toEqual([skill]);
-    expect(result.discovery.files[0]?.type).toBe('unknown');
+    expect(result.discovery.files[0]?.type).toBe('skill-definition');
   });
   it('surfaces limits and unknown supplied paths instead of calling them clean', async () => {
     const depth = await analyzeInMemory({ files, copilot: 'all', maxDepth: 0 });

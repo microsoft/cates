@@ -60,6 +60,7 @@ const CONFIG_PATTERNS: Array<{ pattern: RegExp; type: ConfigType; scope: ConfigS
   // On-demand: skill definitions
   { pattern: /^\.copilot\/.*\.(ya?ml|md)$/i, type: 'skill-definition', scope: 'on-demand' },
   { pattern: /^\.ai\/skills\/.*\.(ya?ml|md)$/i, type: 'skill-definition', scope: 'on-demand' },
+  { pattern: /^\.(?:agents|github|claude)\/skills\/(?:[^/]+\/)?SKILL\.md$/i, type: 'skill-definition', scope: 'on-demand' },
   // Rule files used by agentic editors and CLIs
   { pattern: /^\.cursorrules$/i, type: 'rules-config', scope: 'always-loaded' },
   { pattern: /^\.cursor\/rules\/.*\.mdc$/i, type: 'rules-config', scope: 'conditional' },

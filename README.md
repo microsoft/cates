@@ -2,7 +2,7 @@
 
 > Score coding-agent configurations for **token efficiency**, **security**, and **CATES conformance** — zero LLM calls required.
 
-This is the reference implementation for the **Coding Agent Token Economics Standard (CATES)**. It is vendor-neutral and analyzes common coding-agent configuration surfaces, including repository and path-specific instructions, prompt libraries, chat modes, MCP configs, setup steps, hooks, and editor settings.
+This is the reference implementation for the **Coding Agent Token Economics Standard (CATES)**. It is vendor-neutral and analyzes common coding-agent configuration surfaces, including repository and path-specific instructions, Agent Skills, prompt libraries, chat modes, MCP configs, setup steps, hooks, and editor settings.
 
 The **initial scan remains a static configuration assessment**, not a bill or
 proof of economic performance. For end-to-end costs and accepted-task outcomes,

@@ -79,6 +79,8 @@ Releases are automated via
   types, not ordinary editor settings or structured tool configuration.
 * Detect unpinned MCP packages launched through Windows `cmd.exe /c` wrappers.
 * Explain the fixed assumptions behind modeled token-savings recommendations.
+* Include Agent Skills under `.agents/skills/`, `.github/skills/`, and
+  `.claude/skills/` in core discovery and token totals.
 
 ### Documentation
 
