@@ -40,6 +40,14 @@ describe('generateRecommendations', () => {
     expect(recs[0]?.tokenSavings).toBe(30);
   });
 
+  it('does not report unrelated critical security findings as secrets', () => {
+    const recs = generateRecommendations(
+      [f('SEC007', { severity: 'critical', dimension: 'security' })],
+      discovery,
+    );
+    expect(recs.some(r => r.title.includes('Remove secrets'))).toBe(false);
+  });
+
   it('emits the dedupe recommendation for TE006', () => {
     const recs = generateRecommendations(
       [f('TE006', { tokenImpact: 200 }), f('TE006', { tokenImpact: 150 })],
