@@ -426,6 +426,10 @@ cates-analyzer . --fix             # apply
 cates-analyzer . --min-score 85 --fail-on critical,high
 ```
 
+TE007 duplicate findings are not auto-fixed: static text similarity cannot
+establish that repeated lines have the same meaning in their surrounding
+sections or examples.
+
 ### 3. Adopt the configuration loop
 
 - Commit a `.cates.yml` so the policy is reviewed like code.
@@ -782,7 +786,7 @@ turn any rule on/off or override its severity in `.cates.yml`.
 | TE001 | Excessive Always-Loaded Token Count | Medium | 9.2 | — |
 | TE002 | Excessive Inline Code Examples | Medium | 9.2 | — |
 | TE005 | Negative Constraint Spam | Medium | 9.2 | — |
-| TE007 | Within-File Duplicate Instructions | Medium | 9.2 | ✅ |
+| TE007 | Within-File Duplicate Instructions | Medium | 9.2 | — |
 | TE008 | Unbounded Context Includes | Medium | 9.2 | — |
 | HK002 | Heavy Hook Operation | Low | Annex E | — |
 | STP002 | Missing Dependency Caching | Low | Annex D | — |

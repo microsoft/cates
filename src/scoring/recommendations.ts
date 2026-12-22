@@ -313,7 +313,7 @@ function hasDirectTokenImpact(title: string): boolean {
   return /Deduplicate|Replace inline|verbosity|generic filler|always-loaded|negative constraints|Split oversized/i.test(title);
 }
 
-const AUTOFIXABLE_RULES = new Set(['SEC004', 'PRM001', 'TE007']);
+const AUTOFIXABLE_RULES = new Set(['SEC004', 'PRM001']);
 
 function recommendationMetadata(
   title: string,
